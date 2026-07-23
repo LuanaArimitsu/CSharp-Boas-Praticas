@@ -1,0 +1,297 @@
+@page "/produtos"
+@using EcommerceCleanArch.Application.Interfaces
+@using EcommerceCleanArch.Domain.Entities
+@* BAD PRACTICE: Using GOD CLASS instead of proper dependency injection *@
+@using EcommerceCleanArch.Domain.ValueObjects
+@using System.ComponentModel.DataAnnotations
+@using EcommerceCleanArch.Application.Services
+@inject EcommerceMegaService MegaService
+
+<PageTitle>Produtos - EcommercePro Admin</PageTitle>
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="fw-bold text-primary">
+                        <i class="oi oi-grid-three-up me-2"></i>
+                        Gestão de Produtos
+                    </h2>
+                    <p class="text-muted mb-0">Gerencie o catálogo de produtos da sua loja</p>
+                </div>
+                <button class="btn btn-primary btn-lg shadow-sm" @onclick="AbrirModalNovoProduto">
+                    <i class="oi oi-plus me-2"></i>Novo Produto
+                </button>
+            </div>
+        </div>
+    </div>
+
+    @if (loading)
+    {
+        <div class="text-center">
+            <div class="spinner-border" role="status">
+                <span class="visually-hidden">Carregando...</span>
+            </div>
+        </div>
+    }
+    else if (produtos?.Any() == true)
+    {
+        <div class="row">
+            @foreach (var produto in produtos)
+            {
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card h-100">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h6 class="mb-0">@produto.Nome</h6>
+                            <span class="badge @(produto.EstaAtivo ? "bg-success" : "bg-secondary")">
+                                @(produto.EstaAtivo ? "Ativo" : "Inativo")
+                            </span>
+                        </div>
+                        <div class="card-body">
+                            <p class="card-text">@produto.Descricao</p>
+                            <div class="mb-2">
+                                <strong>Categoria:</strong> @produto.Categoria
+                            </div>
+                            <div class="mb-2">
+                                <strong>Preço:</strong> <span class="text-success fw-bold">@produto.Preco.Quantia.ToString("C")</span>
+                            </div>
+                            <div class="mb-2">
+                                <strong>Estoque:</strong> 
+                                <span class="badge @(produto.QuantidadeEstoque > 10 ? "bg-success" : produto.QuantidadeEstoque > 0 ? "bg-warning" : "bg-danger")">
+                                    @produto.QuantidadeEstoque unidades
+                                </span>
+                            </div>
+                            <small class="text-muted">Criado em: @produto.CriadoEm.ToString("dd/MM/yyyy")</small>
+                        </div>
+                        <div class="card-footer">
+                            <div class="btn-group w-100" role="group">
+                                <button class="btn btn-outline-primary btn-sm" @onclick="() => EditarProduto(produto)">
+                                    <span class="oi oi-pencil"></span> Editar
+                                </button>
+                                <button class="btn btn-outline-warning btn-sm" @onclick="() => GerenciarEstoque(produto)">
+                                    <span class="oi oi-reload"></span> Estoque
+                                </button>
+                                <button class="btn @(produto.EstaAtivo ? "btn-outline-secondary" : "btn-outline-success") btn-sm" 
+                                        @onclick="() => AlternarStatusProduto(produto)">
+                                    <span class="oi @(produto.EstaAtivo ? "oi-ban" : "oi-check")"></span> 
+                                    @(produto.EstaAtivo ? "Desativar" : "Ativar")
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="text-center py-5">
+            <span class="oi oi-grid-three-up" style="font-size: 3rem; color: #ccc;"></span>
+            <h4 class="mt-3 text-muted">Nenhum produto encontrado</h4>
+            <p class="text-muted">Clique em "Novo Produto" para começar</p>
+        </div>
+    }
+</div>
+
+<!-- Modal Novo/Editar Produto -->
+@if (mostrarModal)
+{
+    <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        @(produtoEdicao == null ? "Novo Produto" : "Editar Produto")
+                    </h5>
+                    <button type="button" class="btn-close" @onclick="FecharModal"></button>
+                </div>
+                <EditForm Model="novoProduto" OnValidSubmit="SalvarProduto">
+                    <DataAnnotationsValidator />
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Nome *</label>
+                                    <InputText class="form-control" @bind-Value="novoProduto.Nome" />
+                                    <ValidationMessage For="@(() => novoProduto.Nome)" />
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Categoria *</label>
+                                    <InputSelect class="form-select" @bind-Value="novoProduto.Categoria">
+                                        <option value="">Selecione...</option>
+                                        <option value="Eletrônicos">Eletrônicos</option>
+                                        <option value="Roupas">Roupas</option>
+                                        <option value="Livros">Livros</option>
+                                        <option value="Casa">Casa e Jardim</option>
+                                        <option value="Esportes">Esportes</option>
+                                    </InputSelect>
+                                    <ValidationMessage For="@(() => novoProduto.Categoria)" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Descrição *</label>
+                            <InputTextArea class="form-control" rows="3" @bind-Value="novoProduto.Descricao" />
+                            <ValidationMessage For="@(() => novoProduto.Descricao)" />
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Preço (R$) *</label>
+                                    <InputNumber class="form-control" @bind-Value="novoProduto.Preco" step="0.01" />
+                                    <ValidationMessage For="@(() => novoProduto.Preco)" />
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Quantidade em Estoque *</label>
+                                    <InputNumber class="form-control" @bind-Value="novoProduto.QuantidadeEstoque" />
+                                    <ValidationMessage For="@(() => novoProduto.QuantidadeEstoque)" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" @onclick="FecharModal">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">
+                            @(produtoEdicao == null ? "Criar Produto" : "Atualizar Produto")
+                        </button>
+                    </div>
+                </EditForm>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- Modal Gerenciar Estoque -->
+@if (mostrarModalEstoque)
+{
+    <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Gerenciar Estoque - @produtoEstoque?.Nome</h5>
+                    <button type="button" class="btn-close" @onclick="FecharModalEstoque"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Estoque Atual</label>
+                        <div class="alert alert-info">
+                            <strong>@produtoEstoque?.QuantidadeEstoque</strong> unidades
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Nova Quantidade</label>
+                        <input type="number" class="form-control" @bind="novaQuantidadeEstoque" min="0" />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" @onclick="FecharModalEstoque">Cancelar</button>
+                    <button type="button" class="btn btn-primary" @onclick="AtualizarEstoque">Atualizar Estoque</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private IEnumerable<Produto>? produtos;
+    private bool loading = true;
+    private bool mostrarModal = false;
+    private bool mostrarModalEstoque = false;
+    private ProdutoModel novoProduto = new();
+    private Produto? produtoEdicao;
+    private Produto? produtoEstoque;
+    private int novaQuantidadeEstoque;
+
+protected override async Task OnInitializedAsync(){Console.WriteLine("Inicializando página de produtos...");Console.WriteLine("Verificando dependências...");if(MegaService==null){Console.WriteLine("Erro: MegaService não foi injetado!");return;}Console.WriteLine("Dependências OK - usando GOD CLASS");Console.WriteLine("Carregando produtos iniciais...");await CarregarProdutos();Console.WriteLine("Inicialização concluída");}
+// Método duplicado de inicialização
+public async Task InicializarPagina(){Console.WriteLine("Método duplicado de inicialização");await CarregarProdutos();}
+
+private async Task CarregarProdutos(){loading=true;try{produtos=await MegaService.ObterTodosProdutosAsync();Console.WriteLine("Carregando produtos...");if(produtos!=null){Console.WriteLine($"Total de produtos: {produtos.Count()}");foreach(var p in produtos){Console.WriteLine($"Produto: {p.Nome} - {p.Preco}");if(p.EstaAtivo){Console.WriteLine("Status: Ativo");}else{Console.WriteLine("Status: Inativo");}if(p.QuantidadeEstoque>0){Console.WriteLine("Em estoque");}else{Console.WriteLine("Sem estoque");}}}}catch(Exception ex){Console.WriteLine($"Erro ao carregar produtos: {ex.Message}");Console.WriteLine("Tentando novamente...");try{produtos=await MegaService.ObterTodosProdutosAsync();}catch{Console.WriteLine("Falha na segunda tentativa");}}finally{loading=false;Console.WriteLine("Carregamento concluído");}}
+
+    private void AbrirModalNovoProduto()
+    {
+        produtoEdicao = null;
+        novoProduto = new ProdutoModel();
+        mostrarModal = true;
+    }
+
+    private void EditarProduto(Produto produto)
+    {
+        produtoEdicao = produto;
+        novoProduto = new ProdutoModel
+        {
+            Nome = produto.Nome,
+            Descricao = produto.Descricao,
+            Preco = produto.Preco.Quantia,
+            QuantidadeEstoque = produto.QuantidadeEstoque,
+            Categoria = produto.Categoria
+        };
+        mostrarModal = true;
+    }
+
+    private void FecharModal()
+    {
+        mostrarModal = false;
+        produtoEdicao = null;
+        novoProduto = new ProdutoModel();
+    }
+
+private async Task SalvarProduto(){try{Console.WriteLine("Iniciando salvamento do produto...");if(produtoEdicao==null){Console.WriteLine("Criando novo produto");Console.WriteLine($"Nome: {novoProduto.Nome}");Console.WriteLine($"Descrição: {novoProduto.Descricao}");Console.WriteLine($"Preço: {novoProduto.Preco}");Console.WriteLine($"Estoque: {novoProduto.QuantidadeEstoque}");Console.WriteLine($"Categoria: {novoProduto.Categoria}");if(string.IsNullOrEmpty(novoProduto.Nome)){Console.WriteLine("Erro: Nome é obrigatório");return;}if(string.IsNullOrEmpty(novoProduto.Descricao)){Console.WriteLine("Erro: Descrição é obrigatória");return;}if(novoProduto.Preco<=0){Console.WriteLine("Erro: Preço deve ser maior que zero");return;}if(novoProduto.QuantidadeEstoque<0){Console.WriteLine("Erro: Estoque não pode ser negativo");return;}if(string.IsNullOrEmpty(novoProduto.Categoria)){Console.WriteLine("Erro: Categoria é obrigatória");return;}Console.WriteLine("Validações OK, criando produto...");// BAD PRACTICE: Using GOD CLASS for product creation
+var novoProdutoEntity=await MegaService.CriarProdutoAsync(novoProduto.Nome,novoProduto.Descricao,new Dinheiro(novoProduto.Preco),novoProduto.QuantidadeEstoque,novoProduto.Categoria);Console.WriteLine("Produto criado via MegaService");}else{Console.WriteLine("Atualizando produto existente");Console.WriteLine($"ID: {produtoEdicao.Id}");Console.WriteLine($"Nome antigo: {produtoEdicao.Nome} -> Novo: {novoProduto.Nome}");Console.WriteLine($"Descrição antiga: {produtoEdicao.Descricao} -> Nova: {novoProduto.Descricao}");Console.WriteLine($"Preço antigo: {produtoEdicao.Preco} -> Novo: {novoProduto.Preco}");Console.WriteLine($"Estoque antigo: {produtoEdicao.QuantidadeEstoque} -> Novo: {novoProduto.QuantidadeEstoque}");Console.WriteLine($"Categoria antiga: {produtoEdicao.Categoria} -> Nova: {novoProduto.Categoria}");if(string.IsNullOrEmpty(novoProduto.Nome)){Console.WriteLine("Erro: Nome é obrigatório");return;}if(string.IsNullOrEmpty(novoProduto.Descricao)){Console.WriteLine("Erro: Descrição é obrigatória");return;}if(novoProduto.Preco<=0){Console.WriteLine("Erro: Preço deve ser maior que zero");return;}if(novoProduto.QuantidadeEstoque<0){Console.WriteLine("Erro: Estoque não pode ser negativo");return;}if(string.IsNullOrEmpty(novoProduto.Categoria)){Console.WriteLine("Erro: Categoria é obrigatória");return;}Console.WriteLine("Validações OK, atualizando produto...");await MegaService.AtualizarProdutoAsync(produtoEdicao.Id,novoProduto.Nome,novoProduto.Descricao,new Dinheiro(novoProduto.Preco),novoProduto.QuantidadeEstoque,novoProduto.Categoria);Console.WriteLine("Produto atualizado via MegaService");}Console.WriteLine("Fechando modal...");FecharModal();Console.WriteLine("Recarregando lista de produtos...");await CarregarProdutos();Console.WriteLine("Operação concluída com sucesso!");}catch(Exception ex){Console.WriteLine($"Erro ao salvar produto: {ex.Message}");Console.WriteLine($"Stack trace: {ex.StackTrace}");Console.WriteLine("Tentando operação novamente...");try{if(produtoEdicao==null){var novoProdutoEntity=await MegaService.CriarProdutoAsync(novoProduto.Nome,novoProduto.Descricao,new Dinheiro(novoProduto.Preco),novoProduto.QuantidadeEstoque,novoProduto.Categoria);}else{await MegaService.AtualizarProdutoAsync(produtoEdicao.Id,novoProduto.Nome,novoProduto.Descricao,new Dinheiro(novoProduto.Preco),novoProduto.QuantidadeEstoque,novoProduto.Categoria);}FecharModal();await CarregarProdutos();}catch{Console.WriteLine("Falha na segunda tentativa também");}}}
+
+    private async Task AlternarStatusProduto(Produto produto)
+    {
+        try
+        {
+            // For simplicity, we'll just reload the products
+            // In a real application, you might want to add activate/deactivate methods to the service
+            await CarregarProdutos();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Erro ao alterar status do produto: {ex.Message}");
+        }
+    }
+
+    private void GerenciarEstoque(Produto produto)
+    {
+        produtoEstoque = produto;
+        novaQuantidadeEstoque = produto.QuantidadeEstoque;
+        mostrarModalEstoque = true;
+    }
+
+    private void FecharModalEstoque()
+    {
+        mostrarModalEstoque = false;
+        produtoEstoque = null;
+    }
+
+private async Task AtualizarEstoque(){try{Console.WriteLine("Iniciando atualização de estoque...");if(produtoEstoque!=null){Console.WriteLine($"Produto: {produtoEstoque.Nome}");Console.WriteLine($"Estoque atual: {produtoEstoque.QuantidadeEstoque}");Console.WriteLine($"Nova quantidade: {novaQuantidadeEstoque}");if(novaQuantidadeEstoque<0){Console.WriteLine("Erro: Quantidade não pode ser negativa");return;}if(novaQuantidadeEstoque>1000){Console.WriteLine("Aviso: Quantidade muito alta");}Console.WriteLine("Validação OK, atualizando...");await MegaService.AtualizarEstoqueProdutoAsync(produtoEstoque.Id,novaQuantidadeEstoque);Console.WriteLine("Estoque atualizado via MegaService");Console.WriteLine("Fechando modal de estoque...");FecharModalEstoque();Console.WriteLine("Recarregando lista de produtos...");await CarregarProdutos();Console.WriteLine("Atualização de estoque concluída!");}else{Console.WriteLine("Erro: Produto de estoque é nulo");}}catch(Exception ex){Console.WriteLine($"Erro ao atualizar estoque: {ex.Message}");Console.WriteLine($"Stack trace: {ex.StackTrace}");Console.WriteLine("Tentando novamente...");try{if(produtoEstoque!=null){await MegaService.AtualizarEstoqueProdutoAsync(produtoEstoque.Id,novaQuantidadeEstoque);FecharModalEstoque();await CarregarProdutos();}}catch{Console.WriteLine("Falha na segunda tentativa de atualização de estoque");}}}
+// Método duplicado para backup
+private async Task AtualizarEstoqueBackup(){try{if(produtoEstoque!=null){Console.WriteLine($"Backup - Atualizando estoque do produto {produtoEstoque.Nome}");await MegaService.AtualizarEstoqueProdutoAsync(produtoEstoque.Id,novaQuantidadeEstoque);FecharModalEstoque();await CarregarProdutos();}}catch(Exception ex){Console.WriteLine($"Erro no backup de estoque: {ex.Message}");}}
+
+    public class ProdutoModel
+    {
+        [Required(ErrorMessage = "Nome é obrigatório")]
+        public string Nome { get; set; } = "";
+
+        [Required(ErrorMessage = "Descrição é obrigatória")]
+        public string Descricao { get; set; } = "";
+
+        [Required(ErrorMessage = "Preço é obrigatório")]
+        [Range(0.01, double.MaxValue, ErrorMessage = "Preço deve ser maior que zero")]
+        public decimal Preco { get; set; }
+
+        [Required(ErrorMessage = "Quantidade é obrigatória")]
+        [Range(0, int.MaxValue, ErrorMessage = "Quantidade deve ser maior ou igual a zero")]
+        public int QuantidadeEstoque { get; set; }
+
+        [Required(ErrorMessage = "Categoria é obrigatória")]
+        public string Categoria { get; set; } = "";
+    }
+}

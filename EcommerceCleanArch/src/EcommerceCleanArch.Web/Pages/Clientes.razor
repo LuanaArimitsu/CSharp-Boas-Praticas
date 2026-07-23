@@ -1,0 +1,321 @@
+@page "/clientes"
+@using EcommerceCleanArch.Domain.Entities
+@using EcommerceCleanArch.Domain.Factories
+@using EcommerceCleanArch.Domain.ValueObjects
+@using EcommerceCleanArch.Domain.Interfaces
+@inject IRepositorioCliente RepositorioCliente
+
+<PageTitle>Clientes - EcommercePro Admin</PageTitle>
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="fw-bold text-primary">
+                        <i class="oi oi-people me-2"></i>
+                        Gestão de Clientes
+                    </h2>
+                    <p class="text-muted mb-0">Gerencie a base de clientes da sua loja</p>
+                </div>
+                <button class="btn btn-success btn-lg shadow-sm" @onclick="AbrirModalNovoCliente">
+                    <i class="oi oi-plus me-2"></i>Novo Cliente
+                </button>
+            </div>
+        </div>
+    </div>
+
+    @if (loading)
+    {
+        <div class="text-center">
+            <div class="spinner-border text-success" role="status">
+                <span class="visually-hidden">Carregando...</span>
+            </div>
+        </div>
+    }
+    else if (clientes?.Any() == true)
+    {
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Lista de Clientes</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Nome</th>
+                                        <th>Email</th>
+                                        <th>Telefone</th>
+                                        <th>Endereço</th>
+                                        <th>Cadastro</th>
+                                        <th>Status</th>
+                                        <th>Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var cliente in clientes)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <strong>@cliente.Nome</strong>
+                                            </td>
+                                            <td>
+                                                <span class="text-muted">@cliente.Email.Valor</span>
+                                            </td>
+                                            <td>@cliente.Telefone</td>
+                                            <td>
+                                                <small>@cliente.Endereco</small>
+                                            </td>
+                                            <td>
+                                                <small class="text-muted">@cliente.CriadoEm.ToString("dd/MM/yyyy")</small>
+                                            </td>
+                                            <td>
+                                                <span class="badge @(cliente.EstaAtivo ? "bg-success" : "bg-secondary")">
+                                                    @(cliente.EstaAtivo ? "Ativo" : "Inativo")
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <div class="btn-group btn-group-sm" role="group">
+                                                    <button class="btn btn-outline-primary" @onclick="() => EditarCliente(cliente)">
+                                                        <span class="oi oi-pencil"></span>
+                                                    </button>
+                                                    <button class="btn @(cliente.EstaAtivo ? "btn-outline-secondary" : "btn-outline-success")" 
+                                                            @onclick="() => AlternarStatusCliente(cliente)">
+                                                        <span class="oi @(cliente.EstaAtivo ? "oi-ban" : "oi-check")"></span>
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="text-center py-5">
+            <span class="oi oi-people" style="font-size: 3rem; color: #ccc;"></span>
+            <h4 class="mt-3 text-muted">Nenhum cliente encontrado</h4>
+            <p class="text-muted">Clique em "Novo Cliente" para começar</p>
+        </div>
+    }
+</div>
+
+<!-- Modal Novo/Editar Cliente -->
+@if (mostrarModal)
+{
+    <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        @(clienteEdicao == null ? "Novo Cliente" : "Editar Cliente")
+                    </h5>
+                    <button type="button" class="btn-close" @onclick="FecharModal"></button>
+                </div>
+                <EditForm Model="novoCliente" OnValidSubmit="SalvarCliente">
+                    <DataAnnotationsValidator />
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Nome Completo *</label>
+                                    <InputText class="form-control" @bind-Value="novoCliente.Nome" placeholder="Digite o nome completo" />
+                                    <ValidationMessage For="@(() => novoCliente.Nome)" />
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Email *</label>
+                                    <InputText class="form-control" type="email" @bind-Value="novoCliente.Email" placeholder="cliente@exemplo.com" />
+                                    <ValidationMessage For="@(() => novoCliente.Email)" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Telefone *</label>
+                                    <InputText class="form-control" @bind-Value="novoCliente.Telefone" placeholder="(11) 99999-9999" />
+                                    <ValidationMessage For="@(() => novoCliente.Telefone)" />
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Tipo de Cliente</label>
+                                    <InputSelect class="form-select" @bind-Value="novoCliente.TipoCliente">
+                                        <option value="PessoaFisica">Pessoa Física</option>
+                                        <option value="PessoaJuridica">Pessoa Jurídica</option>
+                                    </InputSelect>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Endereço Completo *</label>
+                            <InputTextArea class="form-control" rows="3" @bind-Value="novoCliente.Endereco" 
+                                         placeholder="Rua, número, bairro, cidade, CEP" />
+                            <ValidationMessage For="@(() => novoCliente.Endereco)" />
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" @onclick="FecharModal">Cancelar</button>
+                        <button type="submit" class="btn btn-success">
+                            @(clienteEdicao == null ? "Criar Cliente" : "Atualizar Cliente")
+                        </button>
+                    </div>
+                </EditForm>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private IEnumerable<Cliente>? clientes;
+    private bool loading = true;
+    private bool mostrarModal = false;
+    private ClienteModel novoCliente = new();
+    private Cliente? clienteEdicao;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CarregarClientes();
+    }
+
+    private async Task CarregarClientes()
+    {
+        loading = true;
+        try
+        {
+            clientes = await RepositorioCliente.ObterTodosAsync();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Erro ao carregar clientes: {ex.Message}");
+        }
+        finally
+        {
+            loading = false;
+        }
+    }
+
+    private void AbrirModalNovoCliente()
+    {
+        clienteEdicao = null;
+        novoCliente = new ClienteModel();
+        mostrarModal = true;
+    }
+
+    private void EditarCliente(Cliente cliente)
+    {
+        clienteEdicao = cliente;
+        novoCliente = new ClienteModel
+        {
+            Nome = cliente.Nome,
+            Email = cliente.Email.Valor,
+            Telefone = cliente.Telefone,
+            Endereco = cliente.Endereco,
+            TipoCliente = "PessoaFisica" // Simplificado, poderia ter lógica para detectar o tipo
+        };
+        mostrarModal = true;
+    }
+
+    private void FecharModal()
+    {
+        mostrarModal = false;
+        clienteEdicao = null;
+        novoCliente = new ClienteModel();
+    }
+
+    private async Task SalvarCliente()
+    {
+        try
+        {
+            if (clienteEdicao == null)
+            {
+                // Criar novo cliente usando Factory
+                Cliente cliente;
+                var email = new Email(novoCliente.Email);
+                
+                if (novoCliente.TipoCliente == "PessoaJuridica")
+                {
+                    cliente = FabricaCliente.CriarClientePessoaJuridica(
+                        novoCliente.Nome,
+                        novoCliente.Email,
+                        novoCliente.Telefone,
+                        novoCliente.Endereco
+                    );
+                }
+                else
+                {
+                    cliente = FabricaCliente.CriarClientePessoaFisica(
+                        novoCliente.Nome,
+                        novoCliente.Email,
+                        novoCliente.Telefone,
+                        novoCliente.Endereco
+                    );
+                }
+
+                await RepositorioCliente.AdicionarAsync(cliente);
+            }
+            else
+            {
+                // Atualizar cliente existente
+                clienteEdicao.AtualizarEmail(new Email(novoCliente.Email));
+                clienteEdicao.AtualizarEndereco(novoCliente.Endereco);
+                await RepositorioCliente.AtualizarAsync(clienteEdicao);
+            }
+
+            FecharModal();
+            await CarregarClientes();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Erro ao salvar cliente: {ex.Message}");
+        }
+    }
+
+    private async Task AlternarStatusCliente(Cliente cliente)
+    {
+        try
+        {
+            if (cliente.EstaAtivo)
+                cliente.Desativar();
+            else
+                cliente.Ativar();
+
+            await RepositorioCliente.AtualizarAsync(cliente);
+            await CarregarClientes();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Erro ao alterar status do cliente: {ex.Message}");
+        }
+    }
+
+    public class ClienteModel
+    {
+        [Required(ErrorMessage = "Nome é obrigatório")]
+        [MinLength(2, ErrorMessage = "Nome deve ter pelo menos 2 caracteres")]
+        public string Nome { get; set; } = "";
+
+        [Required(ErrorMessage = "Email é obrigatório")]
+        [EmailAddress(ErrorMessage = "Email deve ter um formato válido")]
+        public string Email { get; set; } = "";
+
+        [Required(ErrorMessage = "Telefone é obrigatório")]
+        public string Telefone { get; set; } = "";
+
+        [Required(ErrorMessage = "Endereço é obrigatório")]
+        [MinLength(10, ErrorMessage = "Endereço deve ter pelo menos 10 caracteres")]
+        public string Endereco { get; set; } = "";
+
+        public string TipoCliente { get; set; } = "PessoaFisica";
+    }
+}

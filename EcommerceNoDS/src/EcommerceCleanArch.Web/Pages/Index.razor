@@ -1,0 +1,180 @@
+@page "/"
+@inject EcommerceCleanArch.Application.Services.EcommerceMegaService MegaService
+
+<PageTitle>Dashboard - E-commerce Admin</PageTitle>
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">
+            <i class="oi oi-dashboard text-primary-flat me-3"></i>
+            Dashboard
+        </h1>
+        <p class="page-subtitle">Overview of your e-commerce operations</p>
+    </div>
+    <div>
+        <span class="text-muted">Last updated: @DateTime.Now.ToString("HH:mm")</span>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="stat-card bg-primary-flat text-white">
+            <div class="stat-card-number">@totalProdutos</div>
+            <p class="stat-card-label">Total Products</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card bg-success-flat text-white">
+            <div class="stat-card-number">@totalPedidos</div>
+            <p class="stat-card-label">Total Orders</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card bg-info-flat text-white">
+            <div class="stat-card-number">@totalClientes</div>
+            <p class="stat-card-label">Total Customers</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card bg-warning-flat text-white">
+            <div class="stat-card-number">@revenueTotal.ToString("C")</div>
+            <p class="stat-card-label">Revenue</p>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="flat-card">
+    <h5 class="mb-4">
+        <i class="oi oi-zap text-primary-flat me-2"></i>
+        Quick Actions
+    </h5>
+    <div class="row g-3">
+        <div class="col-md-4">
+            <a href="/produtos" class="btn btn-flat btn-flat-primary w-100">
+                <i class="oi oi-plus me-2"></i>
+                Add Product
+            </a>
+        </div>
+        <div class="col-md-4">
+            <a href="/clientes" class="btn btn-flat btn-flat-success w-100">
+                <i class="oi oi-person me-2"></i>
+                New Customer
+            </a>
+        </div>
+        <div class="col-md-4">
+            <a href="/pedidos" class="btn btn-flat btn-flat-info w-100">
+                <i class="oi oi-cart me-2"></i>
+                Create Order
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Activity -->
+@if (loadingData)
+{
+    <div class="flat-card text-center">
+        <div class="loading-spinner mb-3"></div>
+        <p class="text-muted">Loading dashboard data...</p>
+    </div>
+}
+else
+{
+    <div class="flat-card">
+        <h5 class="mb-4">
+            <i class="oi oi-clock text-primary-flat me-2"></i>
+            Recent Activity
+        </h5>
+        <div class="row">
+            <div class="col-md-6">
+                <h6 class="text-secondary-flat">Recent Products</h6>
+                @if (recentProducts?.Any() == true)
+                {
+                    <div class="list-group list-group-flush">
+                        @foreach (var product in recentProducts.Take(5))
+                        {
+                            <div class="list-group-item d-flex justify-content-between align-items-center border-0 px-0">
+                                <div>
+                                    <strong>@product.Nome</strong>
+                                    <br>
+                                    <small class="text-muted">@product.Preco.Quantia.ToString("C")</small>
+                                </div>
+                                <span class="badge badge-flat badge-flat-primary">@product.QuantidadeEstoque</span>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted">No products found</p>
+                }
+            </div>
+            <div class="col-md-6">
+                <h6 class="text-secondary-flat">Recent Orders</h6>
+                @if (recentOrders?.Any() == true)
+                {
+                    <div class="list-group list-group-flush">
+                        @foreach (var order in recentOrders.Take(5))
+                        {
+                            <div class="list-group-item d-flex justify-content-between align-items-center border-0 px-0">
+                                <div>
+                                    <strong>Order #@order.Id.ToString()[..8]</strong>
+                                    <br>
+                                    <small class="text-muted">@order.CriadoEm.ToString("dd/MM/yyyy")</small>
+                                </div>
+                                <span class="badge badge-flat badge-flat-success">@order.ValorTotal.Quantia.ToString("C")</span>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted">No orders found</p>
+                }
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    // Clean code practices maintained for web-no-solid branch
+    private int totalProdutos = 0;
+    private int totalClientes = 0;
+    private int totalPedidos = 0;
+    private decimal revenueTotal = 0;
+    private List<EcommerceCleanArch.Domain.Entities.Produto> recentProducts = new();
+    private List<EcommerceCleanArch.Domain.Entities.Pedido> recentOrders = new();
+    private bool loadingData = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        loadingData = true;
+        
+        try
+        {
+            // ❌ VIOLAÇÃO: Usando classe concreta diretamente - acoplamento máximo!
+            var produtos = await MegaService.ObterTodosProdutosAsync();
+            totalProdutos = produtos.Count();
+            recentProducts = produtos.OrderByDescending(p => p.Id).Take(5).ToList();
+            
+            var pedidos = await MegaService.ObterPedidosPorClienteAsync(Guid.Empty);
+            totalPedidos = pedidos.Count();
+            recentOrders = pedidos.OrderByDescending(p => p.CriadoEm).Take(5).ToList();
+            revenueTotal = pedidos.Sum(p => p.ValorTotal.Quantia);
+            
+            totalClientes = 0; // Placeholder - would require customer service
+        }
+        catch (Exception)
+        {
+            totalProdutos = -1;
+            totalClientes = -1;
+            totalPedidos = -1;
+        }
+        finally
+        {
+            loadingData = false;
+        }
+    }
+}

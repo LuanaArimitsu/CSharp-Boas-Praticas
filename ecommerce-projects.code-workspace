@@ -1,0 +1,40 @@
+{
+  "folders": [
+    {
+      "name": "🔴 EcommerceBadCode",
+      "path": "./EcommerceBadCode"
+    },
+    {
+      "name": "🟢 EcommerceCleanArch",
+      "path": "./EcommerceCleanArch"
+    },
+    {
+      "name": "🟡 EcommerceNoSolid",
+      "path": "./EcommerceNoSolid"
+    },
+    {
+      "name": "🟠 EcommerceNoDS",
+      "path": "./EcommerceNoDS"
+    }
+  ],
+  "settings": {
+    "dotnet.defaultSolution": "EcommerceBadCode/EcommerceCleanArch.sln",
+    "files.exclude": {
+      "**/bin": true,
+      "**/obj": true
+    },
+    "search.exclude": {
+      "**/bin": true,
+      "**/obj": true
+    }
+  },
+  "extensions": {
+    "recommendations": [
+      "ms-dotnettools.csharp",
+      "ms-dotnettools.vscode-dotnet-runtime",
+      "ms-vscode.vscode-json",
+      "ms-dotnettools.blazorwasm-companion",
+      "formulahendry.dotnet-test-explorer"
+    ]
+  }
+}

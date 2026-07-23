@@ -1,0 +1,115 @@
+.page {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background-color: #f8f9fa;
+    min-height: 100vh;
+}
+
+.main-content {
+    flex: 1;
+    background-color: #ffffff;
+    display: flex;
+    flex-direction: column;
+}
+
+.sidebar {
+    background: linear-gradient(180deg, #2c3e50 0%, #34495e 100%);
+    box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+    position: relative;
+    z-index: 1050;
+}
+
+.top-bar {
+    background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+    border-bottom: 1px solid #e9ecef;
+    height: 4rem;
+    display: flex;
+    align-items: center;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+}
+
+.content {
+    padding-top: 2rem !important;
+    background-color: #f8f9fa;
+    flex: 1;
+    min-height: calc(100vh - 4rem);
+}
+
+/* Mobile-first responsive design */
+@media (max-width: 991.98px) {
+    .page {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .main-content {
+        width: 100%;
+    }
+
+    .top-bar {
+        display: none !important; /* Hide top bar on mobile since navbar handles everything */
+    }
+
+    .content {
+        padding: 1rem !important;
+        min-height: calc(100vh - 80px);
+    }
+}
+
+/* Desktop layout */
+@media (min-width: 992px) {
+    .page {
+        flex-direction: row;
+    }
+
+    .sidebar {
+        width: 280px;
+        height: 100vh;
+        position: sticky;
+        top: 0;
+        flex-shrink: 0;
+    }
+
+    .main-content {
+        flex: 1;
+        width: calc(100% - 280px);
+    }
+
+    .top-bar {
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+    }
+
+    .content {
+        padding-left: 2rem !important;
+        padding-right: 2rem !important;
+    }
+}
+
+/* Additional responsive utilities */
+@media (max-width: 575.98px) {
+    .content {
+        padding: 0.75rem !important;
+    }
+}
+
+@media (min-width: 1200px) {
+    .sidebar {
+        width: 320px;
+    }
+    
+    .main-content {
+        width: calc(100% - 320px);
+    }
+}

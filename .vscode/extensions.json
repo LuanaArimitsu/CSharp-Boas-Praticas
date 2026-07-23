@@ -1,0 +1,13 @@
+{
+  "recommendations": [
+    "ms-dotnettools.csharp",
+    "ms-dotnettools.vscode-dotnet-runtime",
+    "ms-vscode.vscode-json",
+    "ms-dotnettools.blazorwasm-companion",
+    "formulahendry.dotnet-test-explorer",
+    "jchannon.csharpextensions",
+    "k--kato.docomment",
+    "adrianwilczynski.namespace",
+    "patcx.vscode-nuget-gallery"
+  ]
+}

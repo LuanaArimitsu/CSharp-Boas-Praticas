@@ -1,0 +1,125 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+
+# EcommerceBadCode Projects
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "EcommerceCleanArch.BadCode", "EcommerceBadCode\src\EcommerceCleanArch.App\EcommerceCleanArch.csproj", "{A1234567-1234-1234-1234-123456789ABC}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "EcommerceCleanArch.Web.BadCode", "EcommerceBadCode\src\EcommerceCleanArch.Web\EcommerceCleanArch.Web.csproj", "{B1234567-1234-1234-1234-123456789ABC}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "EcommerceCleanArch.Tests.BadCode", "EcommerceBadCode\tests\EcommerceCleanArch.Tests\EcommerceCleanArch.Tests.csproj", "{C1234567-1234-1234-1234-123456789ABC}"
+EndProject
+
+# EcommerceNoDS Projects
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "EcommerceCleanArch.NoDS", "EcommerceNoDS\src\EcommerceCleanArch.App\EcommerceCleanArch.csproj", "{D1234567-1234-1234-1234-123456789ABC}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "EcommerceCleanArch.Web.NoDS", "EcommerceNoDS\src\EcommerceCleanArch.Web\EcommerceCleanArch.Web.csproj", "{E1234567-1234-1234-1234-123456789ABC}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "EcommerceCleanArch.Tests.NoDS", "EcommerceNoDS\tests\EcommerceCleanArch.Tests\EcommerceCleanArch.Tests.csproj", "{F1234567-1234-1234-1234-123456789ABC}"
+EndProject
+
+# EcommerceNoSolid Projects
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "EcommerceCleanArch.NoSolid", "EcommerceNoSolid\src\EcommerceCleanArch.App\EcommerceCleanArch.csproj", "{11234567-1234-1234-1234-123456789ABC}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "EcommerceCleanArch.Web.NoSolid", "EcommerceNoSolid\src\EcommerceCleanArch.Web\EcommerceCleanArch.Web.csproj", "{21234567-1234-1234-1234-123456789ABC}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "EcommerceCleanArch.Tests.NoSolid", "EcommerceNoSolid\tests\EcommerceCleanArch.Tests\EcommerceCleanArch.Tests.csproj", "{31234567-1234-1234-1234-123456789ABC}"
+EndProject
+
+# EcommerceCleanArch Projects (Clean Architecture)
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "EcommerceCleanArch.Final", "EcommerceCleanArch\src\EcommerceCleanArch.App\EcommerceCleanArch.csproj", "{91234567-1234-1234-1234-123456789ABC}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "EcommerceCleanArch.Web.Final", "EcommerceCleanArch\src\EcommerceCleanArch.Web\EcommerceCleanArch.Web.csproj", "{A2234567-1234-1234-1234-123456789ABC}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "EcommerceCleanArch.Tests.Final", "EcommerceCleanArch\tests\EcommerceCleanArch.Tests\EcommerceCleanArch.Tests.csproj", "{B2234567-1234-1234-1234-123456789ABC}"
+EndProject
+
+# Solution Folders for organization
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "01-BadCode", "01-BadCode", "{41234567-1234-1234-1234-123456789ABC}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "02-NoDesignPatterns", "02-NoDesignPatterns", "{51234567-1234-1234-1234-123456789ABC}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "03-NoSOLID", "03-NoSOLID", "{61234567-1234-1234-1234-123456789ABC}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "04-CleanArchitecture", "04-CleanArchitecture", "{81234567-1234-1234-1234-123456789ABC}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Documentation", "Documentation", "{71234567-1234-1234-1234-123456789ABC}"
+EndProject
+
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{A1234567-1234-1234-1234-123456789ABC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A1234567-1234-1234-1234-123456789ABC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A1234567-1234-1234-1234-123456789ABC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A1234567-1234-1234-1234-123456789ABC}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B1234567-1234-1234-1234-123456789ABC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B1234567-1234-1234-1234-123456789ABC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B1234567-1234-1234-1234-123456789ABC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B1234567-1234-1234-1234-123456789ABC}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C1234567-1234-1234-1234-123456789ABC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C1234567-1234-1234-1234-123456789ABC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C1234567-1234-1234-1234-123456789ABC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C1234567-1234-1234-1234-123456789ABC}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D1234567-1234-1234-1234-123456789ABC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D1234567-1234-1234-1234-123456789ABC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D1234567-1234-1234-1234-123456789ABC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D1234567-1234-1234-1234-123456789ABC}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E1234567-1234-1234-1234-123456789ABC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E1234567-1234-1234-1234-123456789ABC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E1234567-1234-1234-1234-123456789ABC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E1234567-1234-1234-1234-123456789ABC}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F1234567-1234-1234-1234-123456789ABC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F1234567-1234-1234-1234-123456789ABC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F1234567-1234-1234-1234-123456789ABC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F1234567-1234-1234-1234-123456789ABC}.Release|Any CPU.Build.0 = Release|Any CPU
+		{11234567-1234-1234-1234-123456789ABC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{11234567-1234-1234-1234-123456789ABC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{11234567-1234-1234-1234-123456789ABC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{11234567-1234-1234-1234-123456789ABC}.Release|Any CPU.Build.0 = Release|Any CPU
+		{21234567-1234-1234-1234-123456789ABC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{21234567-1234-1234-1234-123456789ABC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{21234567-1234-1234-1234-123456789ABC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{21234567-1234-1234-1234-123456789ABC}.Release|Any CPU.Build.0 = Release|Any CPU
+		{31234567-1234-1234-1234-123456789ABC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{31234567-1234-1234-1234-123456789ABC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{31234567-1234-1234-1234-123456789ABC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{31234567-1234-1234-1234-123456789ABC}.Release|Any CPU.Build.0 = Release|Any CPU
+		{91234567-1234-1234-1234-123456789ABC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{91234567-1234-1234-1234-123456789ABC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{91234567-1234-1234-1234-123456789ABC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{91234567-1234-1234-1234-123456789ABC}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A2234567-1234-1234-1234-123456789ABC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A2234567-1234-1234-1234-123456789ABC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A2234567-1234-1234-1234-123456789ABC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A2234567-1234-1234-1234-123456789ABC}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B2234567-1234-1234-1234-123456789ABC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B2234567-1234-1234-1234-123456789ABC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B2234567-1234-1234-1234-123456789ABC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B2234567-1234-1234-1234-123456789ABC}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{A1234567-1234-1234-1234-123456789ABC} = {41234567-1234-1234-1234-123456789ABC}
+		{B1234567-1234-1234-1234-123456789ABC} = {41234567-1234-1234-1234-123456789ABC}
+		{C1234567-1234-1234-1234-123456789ABC} = {41234567-1234-1234-1234-123456789ABC}
+		{D1234567-1234-1234-1234-123456789ABC} = {51234567-1234-1234-1234-123456789ABC}
+		{E1234567-1234-1234-1234-123456789ABC} = {51234567-1234-1234-1234-123456789ABC}
+		{F1234567-1234-1234-1234-123456789ABC} = {51234567-1234-1234-1234-123456789ABC}
+		{11234567-1234-1234-1234-123456789ABC} = {61234567-1234-1234-1234-123456789ABC}
+		{21234567-1234-1234-1234-123456789ABC} = {61234567-1234-1234-1234-123456789ABC}
+		{31234567-1234-1234-1234-123456789ABC} = {61234567-1234-1234-1234-123456789ABC}
+		{91234567-1234-1234-1234-123456789ABC} = {81234567-1234-1234-1234-123456789ABC}
+		{A2234567-1234-1234-1234-123456789ABC} = {81234567-1234-1234-1234-123456789ABC}
+		{B2234567-1234-1234-1234-123456789ABC} = {81234567-1234-1234-1234-123456789ABC}
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {81234567-1234-1234-1234-123456789ABC}
+	EndGlobalSection
+EndGlobal

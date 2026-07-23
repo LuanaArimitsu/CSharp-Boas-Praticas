@@ -1,0 +1,27 @@
+@using Microsoft.AspNetCore.Components.Routing
+@inject NavigationManager Navigation
+
+<nav class="sidebar">
+    <div class="sidebar-brand">
+        <h2><i class="oi oi-grid-three-up text-primary-flat me-2"></i>E-commerce</h2>
+    </div>
+    
+    <div class="sidebar-nav">
+        <NavLink class="sidebar-nav-item" href="/" Match="NavLinkMatch.All">
+            <i class="oi oi-dashboard"></i>Dashboard
+        </NavLink>
+        
+        <NavLink class="sidebar-nav-item" href="/produtos">
+            <i class="oi oi-grid-three-up"></i>Products
+        </NavLink>
+        
+        <NavLink class="sidebar-nav-item" href="/pedidos">
+            <i class="oi oi-cart"></i>Orders
+        </NavLink>
+        
+        <NavLink class="sidebar-nav-item" href="/clientes">
+            <i class="oi oi-people"></i>Customers
+        </NavLink>
+    </div>
+</nav>
+

@@ -1,0 +1,23 @@
+@inherits LayoutComponentBase
+@inject IJSRuntime JSRuntime
+
+<div class="admin-layout">
+    <NavMenu />
+    <main class="main-content">
+        <div class="content-header">
+            <button class="sidebar-toggle btn btn-flat btn-flat-primary d-md-none" @onclick="ToggleSidebar">
+                <i class="oi oi-menu"></i>
+            </button>
+        </div>
+        <div class="content-body">
+            @Body
+        </div>
+    </main>
+</div>
+
+@code {
+    private async Task ToggleSidebar()
+    {
+        await JSRuntime.InvokeVoidAsync("eval", "document.querySelector('.sidebar').classList.toggle('show')");
+    }
+}
